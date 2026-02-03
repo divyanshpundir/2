@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dynamic Product Filter</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { padding: 20px; background: #f4f4f4; }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+
+    select {
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      transform: scale(0.98);
+      opacity: 0;
+      animation: popIn 0.35s ease forwards;
+    }
+
+    .card h3 { margin-bottom: 6px; font-size: 18px; }
+    .meta { font-size: 14px; color: #555; margin-bottom: 8px; }
+    .price { font-weight: bold; font-size: 16px; margin-top: 8px; }
+
+    .tag {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #1e40af;
+      margin-top: 8px;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .empty {
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      text-align: center;
+      color: #444;
+    }
+  </style>
+</head>
+<body>
+
+  <h2 style="margin-bottom: 12px;">Dynamic Product Filter</h2>
+
+  <div class="controls">
+    <label>
+      Category:
+      <select id="category">
+        <option value="all">All</option>
+        <option value="electronics">Electronics</option>
+        <option value="fashion">Fashion</option>
+        <option value="books">Books</option>
+      </select>
+    </label>
+
+    <label>
+      Sort By:
+      <select id="sort">
+        <option value="default">Default</option>
+        <option value="priceLow">Price: Low → High</option>
+        <option value="priceHigh">Price: High → Low</option>
+        <option value="ratingHigh">Rating: High → Low</option>
+        <option value="nameAZ">Name: A → Z</option>
+      </select>
+    </label>
+  </div>
+
+  <div id="productGrid" class="grid"></div>
+
+  <script>
+    const products = [
+      { id: 1, name: "Wireless Headphones", category: "electronics", price: 2999, rating: 4.6 },
+      { id: 2, name: "Smartwatch", category: "electronics", price: 4999, rating: 4.4 },
+      { id: 3, name: "Sneakers", category: "fashion", price: 2199, rating: 4.2 },
+      { id: 4, name: "Denim Jacket", category: "fashion", price: 3599, rating: 4.7 },
+      { id: 5, name: "Atomic Habits", category: "books", price: 399, rating: 4.8 },
+      { id: 6, name: "Clean Code", category: "books", price: 699, rating: 4.5 },
+      { id: 7, name: "Bluetooth Speaker", category: "electronics", price: 1799, rating: 4.3 }
+    ];
+
+    const categorySelect = document.getElementById("category");
+    const sortSelect = document.getElementById("sort");
+    const productGrid = document.getElementById("productGrid");
+
+    function renderProducts(list) {
+      productGrid.innerHTML = "";
+
+      if (list.length === 0) {
+        productGrid.innerHTML = `<div class="empty">No products found.</div>`;
+        return;
+      }
+
+      list.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <h3>${p.name}</h3>
+          <div class="meta">Rating: ⭐ ${p.rating}</div>
+          <div class="price">₹${p.price}</div>
+          <div class="tag">${p.category.toUpperCase()}</div>
+        `;
+        productGrid.appendChild(card);
+      });
+    }
+
+    function applyFilterAndSort() {
+      let filtered = [...products];
+
+      // Filter
+      const cat = categorySelect.value;
+      if (cat !== "all") {
+        filtered = filtered.filter(p => p.category === cat);
+      }
+
+      // Sort
+      const sortType = sortSelect.value;
+      if (sortType === "priceLow") {
+        filtered.sort((a, b) => a.price - b.price);
+      } else if (sortType === "priceHigh") {
+        filtered.sort((a, b) => b.price - a.price);
+      } else if (sortType === "ratingHigh") {
+        filtered.sort((a, b) => b.rating - a.rating);
+      } else if (sortType === "nameAZ") {
+        filtered.sort((a, b) => a.name.localeCompare(b.name));
+      }
+
+      renderProducts(filtered);
+    }
+
+    categorySelect.addEventListener("change", applyFilterAndSort);
+    sortSelect.addEventListener("change", applyFilterAndSort);
+
+    // First load
+    renderProducts(products);
+  </script>
+
+</body>
+</html>
